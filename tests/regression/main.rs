@@ -17,6 +17,7 @@ mod codex_structured_output;
 mod generated_summaries;
 mod grok_user_context;
 mod opencode_raw_input;
+mod parallel_tool_calls;
 mod runtime_context;
 
 use chrono::{DateTime, Utc};
