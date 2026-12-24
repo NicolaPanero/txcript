@@ -38,6 +38,9 @@ conversations between agents natively:
   skill reads as typed, messages from other sessions and hooks are labelled
   context, and the reference Ultracode loads is dropped. A message typed while
   Claude works, which Claude Code stores only in an attachment, is kept.
+- Claude Code, written: the calls one agent made together share a message id
+  (upstream fix `c5889b6`). Without it Claude Code replaced every result but
+  the last with "[Tool result missing due to internal error]" on resume.
 - `txcript list --json`: the session list as JSON (with `updated_at`), for
   Zed Fork's "Find chat…" and Superset's "Import chat"; `--under DIR`
   (repeatable) filters by folders and `--preview` adds each session's first
@@ -51,7 +54,7 @@ order for Cursor to the library, so the CLI's exports get it too; `fork.5`
 skips Codex's AGENTS.md prelude; `fork.6` publishes releases automatically; `fork.7` adds `list --json`; `fork.8` adds `--under`, `--preview` and
 `updated_at` to it. `fork.9` fixes Grok context attribution, literal tag
 examples and Codex shell errors, and adds the conversion regression matrix. `fork.10` also preserves literal
-tag examples when a Grok export has no display log. `fork.20` adds `history` (the earlier messages of a transferred chat, for display) and transfers only the context a Codex, Claude Code or OpenCode session still had after its last compaction, and keeps any transfer within about 140k tokens. `fork.22` drops runtime context from user turns in every reader. `fork.27` keeps Claude Code's own text apart from the user's words and keeps the messages typed while Claude works.
+tag examples when a Grok export has no display log. `fork.20` adds `history` (the earlier messages of a transferred chat, for display) and transfers only the context a Codex, Claude Code or OpenCode session still had after its last compaction, and keeps any transfer within about 140k tokens. `fork.22` drops runtime context from user turns in every reader. `fork.27` keeps Claude Code's own text apart from the user's words and keeps the messages typed while Claude works. `fork.28` keeps every result of calls made together when a chat moves to Claude Code.
 
 ## Releasing
 
