@@ -10,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: fork-release
+  group: fork-release-intel
   cancel-in-progress: true
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
@@ -59,7 +59,7 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - os: macos-15
+          - os: macos-15-intel
             target: aarch64-apple-darwin
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -79,6 +79,7 @@ jobs:
         if: steps.package-cache.outputs.cache-hit != 'true'
         with:
           components: rustfmt, clippy
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         if: steps.package-cache.outputs.cache-hit != 'true'
         with:
@@ -100,16 +101,21 @@ jobs:
       - name: Build native tools
         if: steps.package-cache.outputs.cache-hit != 'true'
         run: |
-          cargo build --release --locked -p txcript-cli
-          cargo build --release --locked -p txcript --example superset-transfer --no-default-features --features opencode,codex_zstd
+          cargo build --release --locked --target ${{ matrix.target }} -p txcript-cli
+          cargo build --release --locked --target ${{ matrix.target }} -p txcript --example superset-transfer --no-default-features --features opencode,codex_zstd
       - name: Package macOS
         if: runner.os == 'macOS' && steps.package-cache.outputs.cache-hit != 'true'
         run: |
-          target/release/txcript --version | grep -qx "txcript ${TAG#v}"
-          target/release/examples/superset-transfer capabilities
+          out=target/${{ matrix.target }}/release
+          for tool in "$out/txcript" "$out/examples/superset-transfer"; do
+            test "$(lipo -archs "$tool")" = arm64
+            codesign --force --sign - "$tool"
+            codesign --verify --strict "$tool"
+            grep -aqF "${TAG#v}" "$tool"
+          done
           mkdir -p dist/cli dist/helper
-          cp target/release/txcript LICENSE dist/cli/
-          cp target/release/examples/superset-transfer LICENSE dist/helper/
+          cp "$out/txcript" LICENSE dist/cli/
+          cp "$out/examples/superset-transfer" LICENSE dist/helper/
           tar -czf txcript-aarch64-apple-darwin.tar.gz -C dist/cli txcript LICENSE
           tar -czf superset-transfer-aarch64-apple-darwin.tar.gz -C dist/helper superset-transfer LICENSE
           shasum -a 256 *-aarch64-apple-darwin.tar.gz > SHA256SUMS-mac
