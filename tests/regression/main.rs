@@ -7,6 +7,7 @@
 //! belong in `tests/integration/`; see `tests/README.md`.
 
 mod active_context;
+mod claude_injected;
 mod claude_tool_result;
 #[cfg(feature = "codex_zstd")]
 mod codex_compressed;

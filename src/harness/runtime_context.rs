@@ -43,7 +43,7 @@ fn after_runtime_element(text: &str) -> Option<&str> {
 
 /// What the user typed in `text`. Runtime elements count only at the start,
 /// so a prompt that quotes one keeps it.
-fn typed_text(text: &str) -> Option<String> {
+pub(crate) fn typed_text(text: &str) -> Option<String> {
     let mut rest = text.trim_start();
     let mut stripped = false;
     while let Some(after) = after_runtime_element(rest) {

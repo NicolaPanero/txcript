@@ -26,6 +26,9 @@ use crate::harness::jsonl;
 use crate::harness::runtime_context::drop_runtime_context;
 use crate::transcript::{Codec, Common, Discovered, Harness, Saved, Store, TextCodec, Transcript};
 
+#[path = "claude_injected.rs"]
+mod injected;
+
 /// The Claude Code harness marker.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClaudeCode;
@@ -204,12 +207,17 @@ pub(crate) fn records_to_messages(records: &[Record], fallback_ts: DateTime<Utc>
             {
                 (Role::Assistant, e)
             }
+            Record::User(e) if injected::is_injected(e) => {
+                injected::push_line(&mut messages, e, fallback_ts, &mut open_command);
+                continue;
+            }
             Record::User(e) => (Role::User, e),
             Record::Assistant(e) => (Role::Assistant, e),
             // Newer CLI versions write the same command envelopes on
             // `system` lines, which have no message wrapper at all.
             Record::Other(value) => {
                 messages.extend(system_line_message(value, fallback_ts, &mut open_command));
+                injected::push_queued(&mut messages, value, fallback_ts);
                 continue;
             }
             // Summaries, titles, snapshots carry no conversational turn.
